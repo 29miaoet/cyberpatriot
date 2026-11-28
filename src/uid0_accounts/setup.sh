@@ -3,8 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG="$SCRIPT_DIR/rootAccounts.json"
-
-python3 - "$CONFIG" <<'PY' > /tmp/cp-sim-root-accounts.$$
+ACCOUNT_LIST="$(python3 - "$CONFIG" <<'PY'
 import json
 import re
 import sys
@@ -22,7 +21,7 @@ if not isinstance(data, dict) or set(data) != keys:
 pattern = re.compile(r"^[a-z_][a-z0-9_-]*[$]?$")
 authorized = data["authorizedRootAccounts"]
 unauthorized = data["unauthorizedRootAccounts"]
-for key, values in (( "authorizedRootAccounts", authorized), ("unauthorizedRootAccounts", unauthorized)):
+for key, values in (("authorizedRootAccounts", authorized), ("unauthorizedRootAccounts", unauthorized)):
     if not isinstance(values, list) or any(not isinstance(name, str) or not pattern.fullmatch(name) for name in values):
         raise SystemExit(f"uid0_accounts: invalid {key} array")
     if len(values) != len(set(values)):
@@ -31,13 +30,9 @@ if "root" not in authorized or "root" in unauthorized:
     raise SystemExit("uid0_accounts: root must be authorized and cannot be listed as unauthorized")
 if set(authorized) & set(unauthorized):
     raise SystemExit("uid0_accounts: an account cannot be both authorized and unauthorized")
-for name in unauthorized:
-    print(name)
+print("\n".join(unauthorized))
 PY
-
-ACCOUNT_LIST="/tmp/cp-sim-root-accounts.$$"
-mv /tmp/cp-sim-root-accounts.$$ "$ACCOUNT_LIST"
-trap 'rm -f "$ACCOUNT_LIST"' EXIT
+)" || exit 2
 
 run_privileged() {
     if [[ "$EUID" -eq 0 ]]; then
@@ -66,4 +61,4 @@ while IFS= read -r username; do
         exit 1
     fi
     printf 'uid0_accounts: created configured practice account %s with UID 0 and a locked password\n' "$username"
-done < "$ACCOUNT_LIST"
+done <<< "$ACCOUNT_LIST"
