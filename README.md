@@ -349,13 +349,38 @@ This file contains two arrays:
 
 Setup creates missing configured practice accounts with UID 0, GID 0, a locked password, and `/usr/sbin/nologin`. If a configured name already exists with a nonzero UID, setup stops rather than changing that existing account. The detector treats every UID-0 account not in `authorizedRootAccounts` as a finding. The fix retains only the explicitly authorized names and preserves home directories when removing unlisted accounts.
 
+### 10. `src/apt_sources/releases.json`
+
+This separate configuration pins the official APT source suites used by the `apt_sources` module:
+
+```json
+{
+  "ubuntu": {
+    "codename": "noble",
+    "components": ["main", "restricted", "universe", "multiverse"]
+  },
+  "debian": {
+    "codename": "bookworm",
+    "components": ["main", "contrib", "non-free", "non-free-firmware"]
+  },
+  "linuxmint": {
+    "codename": "virginia",
+    "ubuntu_codename": "jammy",
+    "mint_components": ["main", "upstream", "import", "backport"],
+    "ubuntu_components": ["main", "restricted", "universe", "multiverse"]
+  }
+}
+```
+
+The default codenames target Ubuntu 24.04 LTS, Debian 12, and Linux Mint 21.3 respectively. The Mint entry specifies both the Mint repository suite and its Ubuntu 22.04 base suite. The detector and remediation script both read this file, so they agree on the pinned suites. The module still detects whether the host is Ubuntu, Debian, or Linux Mint; it does not silently substitute the host's installed release codename. Keep each target compatible with the installed distribution, and change the codenames here when intentionally testing another supported release.
+
 ### Additional independently scored checklist modules
 
 Each enabled checklist module below has its own `properties.json`, `setup.sh`, `fix.sh`, and `detect.sh`. Point values are assigned per module on a 1–3 scale according to the relative impact of the setting; they can be adjusted independently in that module's metadata.
 
 | Module directory | Check | Points |
 |---|---|---:|
-| `apt_sources` | Official APT sources match Debian/Ubuntu/Mint release | 2 |
+| `apt_sources` | Official APT sources match configured historical Debian/Ubuntu/Mint releases | 2 |
 | `apt_updates` | Pending APT package upgrades | 3 |
 | `automatic_updates` | APT periodic list refresh and unattended upgrades | 2 |
 | `root_password_lock` | Root account password lock | 3 |
@@ -382,7 +407,7 @@ Two additional modules are available but intentionally not enabled in the defaul
 
 The following checklist items remain manual: Mint Update Manager GUI workflows; FTP configuration (intentionally excluded); arbitrary user additions or password changes without team-specific account data; PAM faillock because the supplied stack fragments do not establish a complete distribution-safe policy; and forensic removal of suspicious directories, processes, cron entries, media/archive files, backdoors, or reverse shells. These require environment-specific review and should not be converted into broad automatic deletion or process-killing rules. The users module continues to use the explicit account lists in `src/users/users.json`.
 
-**APT source handling:** `apt_sources` reads `lsb_release -a` and generates official repository entries for Debian, Ubuntu, or Linux Mint. It writes only `/etc/apt/sources.list.d/00-cp-sim-official.list`, preserves existing source files and third-party repositories, backs up its own managed file before replacement, and restores that file if `apt-get update` fails. It does not disable or rewrite existing repository definitions. Linux Mint uses its Mint codename plus `UBUNTU_CODENAME` from `/etc/os-release` for the Ubuntu base repositories.
+**APT source handling:** `apt_sources` detects the distribution family with `lsb_release -a`, but reads repository release codenames from `src/apt_sources/releases.json` rather than deriving them from the installed OS version. The default targets are Ubuntu 24.04 (`noble`), Debian 12 (`bookworm`), and Linux Mint 21.3 (`virginia`, based on Ubuntu 22.04 `jammy`). Update that JSON file to change the pinned targets. Use a target only on a compatible installation; pinning a newer OS to an older suite can create an unsupported package mix. The module writes only `/etc/apt/sources.list.d/00-cp-sim-official.list`, preserves existing source files and third-party repositories, backs up its managed file before replacement, and restores it if `apt-get update` fails. Detection checks the configured historical suites, not the installed OS codename.
 
 **Implementation notes:** Password history is implemented with `pam_pwhistory.so remember=3 use_authtok`, the dedicated PAM password-history module. The checklist's `chage -m 90` example sets a minimum interval; the 90-day maximum implied by its `/etc/shadow` example is implemented with `chage -M 90`. The maximum-age module applies to interactive accounts with UID ≥1000, excluding UID 65534 and non-login shells. The SSH scripts validate the configuration but do not reload SSH. IPv4 forwarding is disabled by default in this policy; do not enable that module on a machine intentionally acting as a router.
 
