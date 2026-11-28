@@ -89,7 +89,7 @@ cp-sim is a Linux virtual-machine-only CyberPatriot practice and scoring simulat
     ├── password_max_age/         # human-user maximum password age
     ├── global_umask/             # system-wide default umask
     ├── uid0_accounts/            # explicitly allowlisted UID-0 accounts
-    │   └── authorizedRootAccounts.json # accounts permitted to retain UID 0
+    │   └── rootAccounts.json         # authorized and practice UID-0 account lists
     ├── snap_updates/             # optional Snap package updates
     └── lightdm_guest/            # optional LightDM guest-session policy
 ```
