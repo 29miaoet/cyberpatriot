@@ -139,7 +139,7 @@ Examples:
 
 The flags are mutually exclusive. `--setup` and `--fix` do not start the server. `--start` is idempotent: it reports the existing process rather than starting a second instance. The Flask service binds only to `127.0.0.1:5000`. It can be stopped independently of the terminal that launched it.
 
-When `--fix` is used, each module requires a separate explicit `yes` confirmation; declining skips that module. In non-interactive sessions, fixes are skipped. The UID-0 account remediation displays the exact accounts and asks for its additional confirmation before deleting them; home directories are preserved.
+When `--fix` is used, each module requires a separate explicit `yes` confirmation; declining skips that module. In non-interactive sessions, fixes are skipped. The UID-0 account setup creates each configured practice account as a UID-0 alias with a locked password and a non-login shell. It refuses to repurpose an existing non-root account. The UID-0 account remediation displays the accounts it will remove and asks for its additional confirmation; home directories are preserved.
 
 Do not use `--setup` or `--fix` on a host machine or a VM containing data you need to preserve. For the current UFW module, `--setup` disables UFW and `--fix` enables it. The services module starts every configured service during `--setup`, including unauthorized network services such as Postfix and Apache. Run the practice VM on an isolated virtual network; do not expose these services to a public network or a trusted LAN.
 
@@ -332,6 +332,22 @@ The service module currently accepts these identifiers and maps them to Debian p
 SMTP is a mail-transfer protocol, not a specific systemd service name. In this configuration, `postfix` is the concrete SMTP server implementation. Do not put the generic string `smtp` in the arrays; use a supported service identifier. The module requires systemd and uses the listed Debian package/unit mappings.
 
 During `--setup`, every configured service is installed and enabled/started, including unauthorized services. During `--fix`, unauthorized services are stopped and disabled but their packages remain installed. The detector reports an unauthorized service if it is active **or** enabled.
+
+### 9. `src/uid0_accounts/rootAccounts.json`
+
+This file contains two arrays:
+
+- `authorizedRootAccounts`: account names permitted to have UID 0. The `root` account must remain in this array.
+- `unauthorizedRootAccounts`: additional UID-0 practice accounts created by `--setup`. The defaults include a locked, non-login practice account so the detector has a finding to report.
+
+```json
+{
+  "authorizedRootAccounts": ["root"],
+  "unauthorizedRootAccounts": ["cp-sim-root"]
+}
+```
+
+Setup creates missing configured practice accounts with UID 0, GID 0, a locked password, and `/usr/sbin/nologin`. If a configured name already exists with a nonzero UID, setup stops rather than changing that existing account. The detector treats every UID-0 account not in `authorizedRootAccounts` as a finding. The fix retains only the explicitly authorized names and preserves home directories when removing unlisted accounts.
 
 ### Additional independently scored checklist modules
 
