@@ -70,9 +70,9 @@ cp-sim is a Linux virtual-machine-only CyberPatriot practice and scoring simulat
     │   └── detect.sh             # checks unauthorized service state
     ├── common.sh                 # shared helpers for module scripts
     ├── apt_sources/              # Debian/Ubuntu/Mint official APT source entries
-    ├── apt_updates/              # pending APT package upgrades
+    ├── apt_updates/              # pending APT package updates
     ├── automatic_updates/        # periodic APT and unattended upgrades
-    ├── root_password_lock/       # root account password lock
+    ├── root_password_lock/       # root password account lock
     ├── password_min_length/      # PAM minimum password length
     ├── password_history/         # PAM password history
     ├── null_passwords/           # PAM null-password authentication
@@ -91,7 +91,7 @@ cp-sim is a Linux virtual-machine-only CyberPatriot practice and scoring simulat
     ├── uid0_accounts/            # explicitly allowlisted UID-0 accounts
     │   └── rootAccounts.json         # authorized and practice UID-0 account lists
     ├── snap_updates/             # optional Snap package updates
-    └── lightdm_guest/             # optional LightDM guest-session policy
+    └── lightdm_guest/            # optional LightDM guest-session policy
 ```
 
 The tree above shows the current module layout. New vulnerability modules are added as directories under `src/`; the scripts and metadata files are module-specific and may be optional unless the module's implementation requires them.
@@ -165,6 +165,7 @@ The GUI uses only Python's standard library and Tkinter. It does not replace the
 - `./main.sh --report` generates a separate Markdown snapshot containing fixed, unresolved, and detector-error checks, their points, and the current score.
 - Vulnerability descriptions and remediation guidance are kept separately in the repository-root `Answer Key.md`.
 
+
 ## JSON configuration files
 
 The original account, application, and service configuration files are documented below. Each independently scored checklist module also has its own `properties.json`.
@@ -176,12 +177,29 @@ This file selects the module directories under `src/`. Its top-level value must 
 ```json
 {
   "vulnerabilities": [
-    "ufw", "users", "applications", "services", "apt_sources", "apt_updates",
-    "automatic_updates", "root_password_lock", "password_min_length",
-    "password_history", "null_passwords", "shadow_permissions", "grub_permissions",
-    "ssh_root_login", "ssh_blank_passwords", "tcp_syncookies",
-    "address_space_randomization", "ipv4_forwarding", "tcp_rfc1337",
-    "passwordless_sudo", "password_min_age", "password_max_age", "global_umask",
+    "ufw",
+    "users",
+    "applications",
+    "services",
+    "apt_sources",
+    "apt_updates",
+    "automatic_updates",
+    "root_password_lock",
+    "password_min_length",
+    "password_history",
+    "null_passwords",
+    "shadow_permissions",
+    "grub_permissions",
+    "ssh_root_login",
+    "ssh_blank_passwords",
+    "tcp_syncookies",
+    "address_space_randomization",
+    "ipv4_forwarding",
+    "tcp_rfc1337",
+    "passwordless_sudo",
+    "password_min_age",
+    "password_max_age",
+    "global_umask",
     "uid0_accounts"
   ]
 }
@@ -194,7 +212,11 @@ Every entry must match an existing directory directly under `src/`. Duplicate na
 ```json
 {
   "name": "Secure UFW (uncomplicated firewall)",
-  "distributions": ["Ubuntu", "Debian", "Mint"],
+  "distributions": [
+    "Ubuntu",
+    "Debian",
+    "Mint"
+  ],
   "difficulty": 1,
   "points": 3,
   "vulnerability": "Misconfigured firewall can allow attackers in through backdoors.",
@@ -241,7 +263,7 @@ Account names must be valid Linux usernames; the protected `root` account is rej
   "name": "Authorized and Unauthorized Applications",
   "points": 3,
   "vulnerability": "Unapproved software increases the attack surface and may violate system-use policy.",
-  "fix": "Remove every installed application listed in unauthorizedApplications while preserving authorized packages."
+  "fix": "Remove every installed application listed in unauthorizedApplications while preserving authorized applications."
 }
 ```
 
@@ -254,12 +276,18 @@ This file contains exactly two arrays of Debian package names:
 
 ```json
 {
-  "authorizedApplications": ["wireshark"],
-  "unauthorizedApplications": ["ophcrack", "nmap", "zangband"]
+  "authorizedApplications": [
+    "wireshark"
+  ],
+  "unauthorizedApplications": [
+    "ophcrack",
+    "nmap",
+    "zangband"
+  ]
 }
 ```
 
-These values are APT package names, not display names or executable paths. The setup script installs all listed packages, including unauthorized ones, so that the detector can identify them. The fix script removes packages in `unauthorizedApplications`; it does not purge package configuration or automatically remove dependencies. Packages must be available from the VM's configured APT repositories.
+These values are APT package names, not display names or executable paths. The setup script installs all listed packages, including unauthorized ones, so that the detector can identify them. The fix script runs APT removal only for unauthorized packages; it does not purge package configuration or automatically remove dependencies. A package must be available from the VM's configured APT repositories for setup to succeed. In particular, `ophcrack` is in Ubuntu's `universe` component, while `zangband` is in Ubuntu's `multiverse` component and Debian's `non-free` component. Ensure the relevant component is already enabled in the VM, or remove that package from the configured list before running `--setup`.
 
 ### 7. `src/services/properties.json`
 
@@ -274,26 +302,43 @@ These values are APT package names, not display names or executable paths. The s
 
 ### 8. `src/services/services.json`
 
-This file contains two arrays of supported service identifiers:
+This file contains exactly two arrays of supported service identifiers:
 
 - `authorizedServices`: services that should be installed, enabled, and running.
-- `unauthorizedServices`: services enabled and started by `--setup`, then stopped and disabled by `--fix`.
+- `unauthorizedServices`: services enabled and started by `--setup` to create the practice state, then stopped and disabled by `--fix`.
 
 ```json
 {
-  "authorizedServices": ["ssh", "vsftpd"],
-  "unauthorizedServices": ["postfix", "apache2"]
+  "authorizedServices": [
+    "ssh",
+    "vsftpd"
+  ],
+  "unauthorizedServices": [
+    "postfix",
+    "apache2"
+  ]
 }
 ```
 
-The service module maps `ssh` to `openssh-server` / `ssh.service`, `vsftpd` to `vsftpd` / `vsftpd.service`, `postfix` to `postfix` / `postfix.service`, and `apache2` to `apache2` / `apache2.service`. Use these identifiers rather than generic protocol names.
+The service module currently accepts these identifiers and maps them to Debian packages and systemd units:
+
+| JSON identifier | APT package | systemd unit | Description |
+|---|---|---|---|
+| `ssh` | `openssh-server` | `ssh.service` | OpenSSH server |
+| `vsftpd` | `vsftpd` | `vsftpd.service` | FTP server |
+| `postfix` | `postfix` | `postfix.service` | SMTP mail-transfer service |
+| `apache2` | `apache2` | `apache2.service` | Apache HTTP server |
+
+SMTP is a mail-transfer protocol, not a specific systemd service name. In this configuration, `postfix` is the concrete SMTP server implementation. Do not put the generic string `smtp` in the arrays; use a supported service identifier. The module requires systemd and uses the listed Debian package/unit mappings.
+
+During `--setup`, every configured service is installed and enabled/started, including unauthorized services. During `--fix`, unauthorized services are stopped and disabled but their packages remain installed. The detector reports an unauthorized service if it is active **or** enabled.
 
 ### 9. `src/uid0_accounts/rootAccounts.json`
 
 This file contains two arrays:
 
 - `authorizedRootAccounts`: account names permitted to have UID 0. The `root` account must remain in this array.
-- `unauthorizedRootAccounts`: additional UID-0 practice accounts created by `--setup`.
+- `unauthorizedRootAccounts`: additional UID-0 practice accounts created by `--setup`. The defaults include a locked, non-login practice account so the detector has a finding to report.
 
 ```json
 {
@@ -302,15 +347,36 @@ This file contains two arrays:
 }
 ```
 
-Setup creates missing configured practice accounts with UID 0, GID 0, a locked password, and `/usr/sbin/nologin`. If a configured name already exists with a nonzero UID, setup stops rather than changing that existing account. The detector treats every UID-0 account not in `authorizedRootAccounts` as a finding. The fix preserves home directories when removing unlisted accounts.
+Setup creates missing configured practice accounts with UID 0, GID 0, a locked password, and `/usr/sbin/nologin`. If a configured name already exists with a nonzero UID, setup stops rather than changing that existing account. The detector treats every UID-0 account not in `authorizedRootAccounts` as a finding. The fix retains only the explicitly authorized names and preserves home directories when removing unlisted accounts.
 
 ### 10. `src/apt_sources/releases.json`
 
-This file pins the official APT source suites used by the `apt_sources` module. Defaults target Ubuntu 24.04 (`noble`), Debian 12 (`bookworm`), and Linux Mint 21.3 (`virginia`, based on Ubuntu 22.04 `jammy`). Keep each target compatible with the installed distribution.
+This separate configuration pins the official APT source suites used by the `apt_sources` module:
+
+```json
+{
+  "ubuntu": {
+    "codename": "noble",
+    "components": ["main", "restricted", "universe", "multiverse"]
+  },
+  "debian": {
+    "codename": "bookworm",
+    "components": ["main", "contrib", "non-free", "non-free-firmware"]
+  },
+  "linuxmint": {
+    "codename": "virginia",
+    "ubuntu_codename": "jammy",
+    "mint_components": ["main", "upstream", "import", "backport"],
+    "ubuntu_components": ["main", "restricted", "universe", "multiverse"]
+  }
+}
+```
+
+The default codenames target Ubuntu 24.04 LTS, Debian 12, and Linux Mint 21.3 respectively. The Mint entry specifies both the Mint repository suite and its Ubuntu 22.04 base suite. The detector and remediation script both read this file, so they agree on the pinned suites. The module still detects whether the host is Ubuntu, Debian, or Linux Mint; it does not silently substitute the host's installed release codename. Keep each target compatible with the installed distribution, and change the codenames here when intentionally testing another supported release.
 
 ### Additional independently scored checklist modules
 
-Each enabled checklist module below has its own `properties.json`, `setup.sh`, `fix.sh`, and `detect.sh`. Point values are assigned on a 1–3 scale.
+Each enabled checklist module below has its own `properties.json`, `setup.sh`, `fix.sh`, and `detect.sh`. Point values are assigned per module on a 1–3 scale according to the relative impact of the setting; they can be adjusted independently in that module's metadata.
 
 | Module directory | Check | Points |
 |---|---|---:|
@@ -322,7 +388,7 @@ Each enabled checklist module below has its own `properties.json`, `setup.sh`, `
 | `password_history` | PAM remembers the previous three passwords | 2 |
 | `null_passwords` | PAM does not allow null passwords | 3 |
 | `shadow_permissions` | `/etc/shadow` permissions are 0600 | 2 |
-| `grub_permissions` | GRUB configuration permissions are 0600 | 2 |
+| `grub_permissions` | `/boot/grub/grub.cfg` permissions are 0600 | 2 |
 | `ssh_root_login` | Effective SSH policy sets `PermitRootLogin no` | 3 |
 | `ssh_blank_passwords` | Effective SSH policy sets `PermitEmptyPasswords no` | 3 |
 | `tcp_syncookies` | `net.ipv4.tcp_syncookies=1` | 2 |
@@ -337,13 +403,15 @@ Each enabled checklist module below has its own `properties.json`, `setup.sh`, `
 | `snap_updates` | Installed Snap package refreshes (opt-in) | 1 |
 | `lightdm_guest` | LightDM guest sessions disabled (opt-in) | 1 |
 
-Two additional modules are available but intentionally not enabled in the default `config.json`: `snap_updates` and `lightdm_guest`.
+**APT update practice state:** `apt_updates/setup.sh` reads `authorizedApplications` from `src/applications/applications.json` and `authorizedServices` from `src/services/services.json`. It maps authorized service identifiers to their Debian package names, refreshes the package index, and installs the newest older version available in the configured repositories for each already-installed authorized package. It does not downgrade unauthorized packages or fetch versions from outside the configured repositories. If no older version is available, the package is skipped and reported. At least one authorized package must have an older repository version for setup to create an update finding. The existing detector monitors the system-wide APT full-upgrade plan, and `--fix` applies available upgrades. Use this practice state only in a disposable VM with a snapshot: downgrading system services can affect compatibility and availability.
 
-**APT update practice state:** `apt_updates/setup.sh` reads only `authorizedApplications` from `src/applications/applications.json` and `authorizedServices` from `src/services/services.json`. It maps authorized service identifiers to their Debian package names, refreshes the package index, and installs the newest older version available in the configured repositories for each already-installed authorized package. It does not downgrade unauthorized packages or choose versions from outside the configured repositories. If no older version is available, the package is skipped and reported. At least one authorized package must have an older available version for setup to create an update finding. The detector then monitors the APT full-upgrade plan; `--fix` refreshes package indexes and applies available upgrades. Run this only in a disposable VM with a snapshot, because downgrading system services can affect compatibility and service availability.
+Two additional modules are available but intentionally not enabled in the default `config.json`: `snap_updates` (enable it only on systems using Snap) and `lightdm_guest` (enable it only when LightDM is installed). The latter checks the effective `lightdm --show-config` output. Snap's update detector treats a system without Snap as not applicable.
 
-**APT source handling:** `apt_sources` detects the distribution family with `lsb_release -a`, but reads repository release codenames from `src/apt_sources/releases.json`. Its defaults are Ubuntu 24.04 (`noble`), Debian 12 (`bookworm`), and Linux Mint 21.3 (`virginia`, based on Ubuntu 22.04 `jammy`). The module writes only its managed source file, preserves other source files, and restores its backup if `apt-get update` fails.
+The following checklist items remain manual: Mint Update Manager GUI workflows; FTP configuration (intentionally excluded); arbitrary user additions or password changes without team-specific account data; PAM faillock because the supplied stack fragments do not establish a complete distribution-safe policy; and forensic removal of suspicious directories, processes, cron entries, media/archive files, backdoors, or reverse shells. These require environment-specific review and should not be converted into broad automatic deletion or process-killing rules. The users module continues to use the explicit account lists in `src/users/users.json`.
 
-**Implementation notes:** Password history uses `pam_pwhistory.so remember=3 use_authtok`. The 90-day password maximum is implemented with `chage -M 90`. The maximum-age module applies to interactive accounts with UID ≥1000, excluding UID 65534 and non-login shells. SSH scripts validate configuration but do not reload SSH. IPv4 forwarding is disabled by default; do not enable that module on a machine intentionally acting as a router.
+**APT source handling:** `apt_sources` detects the distribution family with `lsb_release -a`, but reads repository release codenames from `src/apt_sources/releases.json` rather than deriving them from the installed OS version. The default targets are Ubuntu 24.04 (`noble`), Debian 12 (`bookworm`), and Linux Mint 21.3 (`virginia`, based on Ubuntu 22.04 `jammy`). Update that JSON file to change the pinned targets. Use a target only on a compatible installation; pinning a newer OS to an older suite can create an unsupported package mix. The module writes only `/etc/apt/sources.list.d/00-cp-sim-official.list`, preserves existing source files and third-party repositories, backs up its managed file before replacement, and restores it if `apt-get update` fails. Detection checks the configured historical suites, not the installed OS codename.
+
+**Implementation notes:** Password history is implemented with `pam_pwhistory.so remember=3 use_authtok`, the dedicated PAM password-history module. The checklist's `chage -m 90` example sets a minimum interval; the 90-day maximum implied by its `/etc/shadow` example is implemented with `chage -M 90`. The maximum-age module applies to interactive accounts with UID ≥1000, excluding UID 65534 and non-login shells. The SSH scripts validate the configuration but do not reload SSH. IPv4 forwarding is disabled by default in this policy; do not enable that module on a machine intentionally acting as a router.
 
 ### Module JSON rules
 
@@ -352,28 +420,32 @@ Two additional modules are available but intentionally not enabled in the defaul
 - An item cannot appear in both the authorized and unauthorized arrays of the same module.
 - Application entries must be valid Debian package-name strings.
 - Service entries must match one of the four supported identifiers in the mapping table.
-- Each unauthorized user, application, or service is scored independently for 3 points.
+- Each unauthorized user, application, or service is scored independently for 3 points. A finding is fixed when its detector no longer reports it.
 
 ### Module `properties.json` fields
+
+The module loader reads `properties.json` from each configured module directory. The current files demonstrate that the metadata fields can differ by module. The fields used by the application are:
 
 | Field | Type | Meaning |
 |---|---|---|
 | `name` | string | Human-readable module name |
-| `points` | non-negative integer | Points assigned to the module; defaults to 1 |
+| `points` | non-negative integer | Points assigned to the module; defaults to 1 when omitted |
 | `vulnerability` | string | Description of the issue being checked |
 | `fix` | string | Human-readable remediation guidance |
-| `fixedMessage` | string | Optional report message displayed when fixed |
+| `fixedMessage` | string | Optional report message displayed when the module's check is fixed |
+
+The UFW metadata also contains `distributions` (an array of strings) and `difficulty` (an integer). These are present in the current UFW file; they are not present in the current users file. Do not assume every module defines identical optional metadata.
 
 ## Module contract
 
-A module is selected by its directory name in `config.json`. Scripts are optional:
+A module is selected by its directory name in `config.json`. These scripts are optional:
 
-- `setup.sh` prepares the module's configured practice state and runs only under `--setup`.
-- `fix.sh` remediates the configured practice state and runs only under `--fix`.
-- `detect.sh` checks the relevant condition: exit 0 when fixed, 1 when unresolved, and any other status for detector errors.
+- `setup.sh` prepares the module's configured practice state. It may make system changes and therefore runs only under `--setup`.
+- `fix.sh` remediates the module's configured practice state. It may make system changes and therefore runs only under `--fix`.
+- `detect.sh` checks the relevant condition. It must use exit code `0` only when fixed, and `1` when unresolved. Other statuses are treated as errors.
 
-Scripts run with Bash from their module directory and have a 120-second timeout.
+Scripts are invoked with Bash, with their module directory as the working directory. Each invocation has a 120-second timeout.
 
 ## Current implementation scope
 
-The application provides configuration parsing, VM gating, opt-in setup and remediation execution, rendered HTML templates, a desktop launcher, and the Flask scoring API. Each checklist vulnerability is independently configured under `src/`.
+The application provides configuration parsing, VM gating, opt-in setup and remediation execution, rendered HTML templates, a desktop launcher, and the Flask scoring API. It does not install system services, daemonize itself, or provide a general-purpose repair workflow. Each checklist vulnerability is independently configured under `src/` and uses the generic module scoring path.
