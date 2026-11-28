@@ -1,0 +1,16 @@
+{
+  "ubuntu": {
+    "codename": "noble",
+    "components": ["main", "restricted", "universe", "multiverse"]
+  },
+  "debian": {
+    "codename": "bookworm",
+    "components": ["main", "contrib", "non-free", "non-free-firmware"]
+  },
+  "linuxmint": {
+    "codename": "virginia",
+    "ubuntu_codename": "jammy",
+    "mint_components": ["main", "upstream", "import", "backport"],
+    "ubuntu_components": ["main", "restricted", "universe", "multiverse"]
+  }
+}
