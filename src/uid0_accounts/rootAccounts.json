@@ -1,0 +1,8 @@
+{
+  "authorizedRootAccounts": [
+    "root"
+  ],
+  "unauthorizedRootAccounts": [
+    "cp-sim-root"
+  ]
+}
