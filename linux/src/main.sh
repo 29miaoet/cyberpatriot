@@ -475,9 +475,9 @@ adv_scan() {
   risks["uservice"]=0
   risks["pass_age"]=0
 
-  services=$(systemctl list-units --type=service --state=running |
+  risks["services"]=$(systemctl list-units --type=service --state=running |
       grep -Eo 'nginx|apache|apache2|ssh|vsftpd|mysql|postgres|squid|mariadb|haproxy|dovecot|wireshark|aisleriot|sol')
-  if [[ -z $services ]]; then 
+  if [[ -z $(( risks["services"] ))]]; then 
     log_ok "No suspicious services are running."
   else
     log_warn "Some suspicious services may be running."
@@ -505,7 +505,7 @@ adv_scan() {
 	risks["pass_age"]=1
   fi
   
-  log_info "28 insecurities scanned, $risks risks detected."
+  log_info "${#myDict[@]} insecurities scanned, $num_risks risks detected."
 }
 
 # Fixes common security risks, tested.
