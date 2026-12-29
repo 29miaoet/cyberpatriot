@@ -231,7 +231,7 @@ scan() {
     log_err "Root password is insecure."
     ((num_risks++))
     risks["root_password"]=1
-  elif [ -z $(sudo getent passwd root | cut -d: -f 2) ]; then
+  elif [ -z "$(sudo getent passwd root | cut -d: -f 2)" ]; then
     log_err "Root password is blank."
     ((num_risks++))
     risks["root_password"]=1
@@ -419,9 +419,9 @@ scan() {
 
 userscan() {
 
-  unauthu=0
-  unautha=0
-  unauths=0
+  risks["unauthu"]=0
+  risks["unautha"]=0
+  risks["unauths"]=0
 
   #Get all human users (UID 1000–60000), ignore system users
   unauthorized_users=$(awk -F: '$3 >= 1000 && $3 < 60000 {print $1}' /etc/passwd | grep -Fxv -f authorized_users.txt)
@@ -444,7 +444,12 @@ userscan() {
   | grep -Fxv -f authorized_admins.txt
   )
 
-  [[ -n "$unauthorized_users" ]] && log_err "Unauthorized users detected!\n$unauthorized_users" && risks["unauthu"]=1 || log_ok "No unauthorized users detected."
+  if [[ -n "$unauthorized_users" ]]; then
+      log_err "Unauthorized users detected!\n$unauthorized_users"
+      risks["unauthu"]=1
+  else
+      log_ok "No unauthorized users detected."
+  fi
 
 
   if (( ${#unauthorized_admins[@]} > 0 )); then
@@ -477,7 +482,7 @@ adv_scan() {
 
   risks["services"]=$(systemctl list-units --type=service --state=running |
       grep -Eo 'nginx|apache|apache2|ssh|vsftpd|mysql|postgres|squid|mariadb|haproxy|dovecot|wireshark|aisleriot|sol')
-  if [[ -z $(( risks["services"] ))]]; then 
+  if [[ $(( risks["services"] )) -eq 0 ]] ; then 
     log_ok "No suspicious services are running."
   else
     log_warn "Some suspicious services may be running."
