@@ -3,22 +3,26 @@
 ## Switches & Routers
 
 ### Menu
-  - [General](#general)
-  - [Routers](#routers)
-  - [Switches](#switches)
+
+- [General](#general)
+- [Routers](#routers)
+- [Switches](#switches)
 
 #### General
 
 - Enter privileged exec mode
+
   ```cisco
   enable
   ```
 - Enter global configuration mode
+
   ```cisco
   configure terminal
   ```
 
 - General Configuration
+
   ```cisco
   hostname <NAME>
   enable secret <SECRET>
@@ -31,7 +35,9 @@
   banner motd #HACK ME!!!#
   copy running-config startup-config
 
+  ```
 - Configure vty access
+
   ```cisco
   line vty 0 4
     password <PASSWORD>
@@ -42,6 +48,7 @@
   ```
 
 - Configure and secure ssh
+
   ```cisco
   configure terminal
     ip domain-name cisco.com
@@ -60,6 +67,7 @@
 #### Switch
 
 - Configure an interface
+
   ```cisco
   interface <PROTOCAL><PORT>
     mdix auto
@@ -71,6 +79,7 @@
   ```
 
 - Configure an IP address for a switch
+
   ```cisco
   interface vlan 10
     ip address 192.168.1.2 255.255.255.0
@@ -78,7 +87,9 @@
   exit
   ``
 
+  ```
 - Configure a vlan interface
+
   ```cisco
   vlan <NUMBER>
     name <NAME>
@@ -94,6 +105,7 @@
   show vlan brief
   ```
 - Delete or remove a vlan
+
   ```cisco
   interface <INTERFACE>
     no switchport access vlan
@@ -101,6 +113,7 @@
   no vlan <NUM>
   ```
 - Configure trunk vlan
+
   ```cisco
   interface <INTERFACE>
     switchport mode trunk
@@ -111,6 +124,7 @@
   show interfaces trunk
   ```
 - Remove configured vlan
+
   ```cisco
   interface <INTERFACE>
     no switchport trunk native
@@ -118,20 +132,24 @@
   end
   ```
 - Show specific vlan information
+
   ```cisco
   show vlan name <NAME>
   show vlan summary
   show interface <INTERFACE> switchport
   ```
 - Show configured interfaces
+
   ```cisco
   show ip interface brief
   ```
 - Configure a default gateway
+
   ```cisco
   ip default-gateway 192.168.10.1
   ```
 - Configure Spanning Tree Protocal
+
   ```cisco
   spanning-tree mode pvst
   ```
@@ -139,6 +157,7 @@
 #### Router
 
 - Router Port Configuration
+
   ```cisco
   interface <PROTOCAL><PORT>
     ip address <ADDR> <MASK>
@@ -149,6 +168,7 @@
   ```
 
 - Router loopback configuration
+
   ```cisco
   interface loopback 0
     ip address 10.0.0.1 255.255.255.0
@@ -156,6 +176,7 @@
   ```
 
 - Configure Router on a stick
+
   ```cisco
   interface G0/0/1.10
     encapsulation dot1Q 10
@@ -172,6 +193,7 @@
   ```
 
 - Configure OSPF
+
   ```cisco
   router ospf 10
     network <IP><WILDCARD> area 0
@@ -199,6 +221,7 @@
 ```
 
 - Configure Multiarea OSPF
+
   ```cisco
   ip routing
   router ospf 123
@@ -209,12 +232,14 @@
     network 10.0.23.0 0.0.0.3 area 0
   end
   ```
-  | Name | Placement | Direction |
-  | --- | --- | --- |
-  |  **Standard ACLs** | Near Destination | Outbound |
-  |  **Extended ACLs** | Near Source | Inbound |
+
+  | Name              | Placement        | Direction |
+  | ----------------- | ---------------- | --------- |
+  | **Standard ACLs** | Near Destination | Outbound  |
+  | **Extended ACLs** | Near Source      | Inbound   |
 
 - Configure ACLs
+
   ```cisco
   ip access-list extended EXT
     permit tcp 192.168.0.0 0.0.0.255 any eq ftp
@@ -235,6 +260,7 @@
   ```
 
 - Edit ACL configuraion using sequence numbers
+
   ```cisco
   ip access-list standard STD
     no 10
@@ -243,6 +269,7 @@
   ```
 
 - Configure Port Forwarding
+
   ```cisco
   interface G0/0
     ip nat inside
@@ -266,9 +293,10 @@
 255.255.255.255 -- any
 
 - Filter Commands:
-  | Name | Usage |
-  | --- | --- |
-  | `begin` | Shows all the output lines from a certain point, starting with the line that matches the filtering expression, |
-  | `section` | Shows the entire section that starts with the filtering expression |
-  | `include` | Includes all output lines that match the filtering expression |
-  | `exclude` | Excludes all output lines that match the filtering expression, |
+  | Name      | Usage                                                                                                          |
+  | --------- | -------------------------------------------------------------------------------------------------------------- |
+  | `begin`   | Shows all the output lines from a certain point, starting with the line that matches the filtering expression, |
+  | `section` | Shows the entire section that starts with the filtering expression                                             |
+  | `include` | Includes all output lines that match the filtering expression                                                  |
+  | `exclude` | Excludes all output lines that match the filtering expression,                                                 |
+

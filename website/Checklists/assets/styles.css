@@ -1,0 +1,334 @@
+/* 1. Headings */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: #0f172a;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+}
+
+h1 {
+  margin: 36px 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 30px;
+}
+
+h2 {
+  margin: 32px 0 14px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 23px;
+}
+
+h3 {
+  margin: 26px 0 12px;
+  font-size: 19px;
+}
+
+h4 {
+  margin: 22px 0 10px;
+  font-size: 16px;
+}
+
+h5 {
+  margin: 18px 0 8px;
+  font-size: 14px;
+}
+
+h6 {
+  margin: 18px 0 8px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* 2. Text */
+p {
+  margin: 14px 0;
+  color: #334155;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+strong,
+b {
+  color: #0f172a;
+  font-weight: 650;
+}
+
+em,
+i {
+  color: #475569;
+}
+
+del,
+s {
+  color: #94a3b8;
+}
+
+/* 3. Links */
+a {
+  color: #2563eb;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: #bfdbfe;
+  text-underline-offset: 3px;
+  transition:
+    color 150ms ease,
+    text-decoration-color 150ms ease;
+}
+
+a:hover {
+  color: #1d4ed8;
+  text-decoration-color: #2563eb;
+}
+
+a:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+/* 4. Lists */
+ul,
+ol {
+  margin: 14px 0;
+  padding-left: 26px;
+  color: #334155;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+ul {
+  list-style-type: disc;
+}
+
+ol {
+  list-style-type: decimal;
+}
+
+li {
+  margin: 5px 0;
+  padding-left: 3px;
+}
+
+li::marker {
+  color: #64748b;
+}
+
+li > ul,
+li > ol {
+  margin: 5px 0;
+}
+
+/* 5. Blockquotes */
+blockquote {
+  margin: 20px 0;
+  padding: 12px 17px;
+  border-left: 3px solid #60a5fa;
+  border-radius: 0 6px 6px 0;
+  background: #eff6ff;
+  color: #475569;
+}
+
+blockquote > *:first-child {
+  margin-top: 0;
+}
+
+blockquote > *:last-child {
+  margin-bottom: 0;
+}
+
+/* 6. Inline code */
+:not(pre) > code {
+  padding: 2px 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #1d4ed8;
+  font-family: "Cascadia Mono", "Consolas", monospace;
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+
+/* 7. Code blocks */
+pre {
+  max-width: 100%;
+  margin: 18px 0;
+  padding: 17px 19px;
+  overflow-x: auto;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: "Cascadia Mono", "Consolas", monospace;
+  font-size: 12.5px;
+  line-height: 1.7;
+  tab-size: 4;
+}
+
+pre code {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  overflow-wrap: normal;
+}
+
+/* 8. Tables */
+table {
+  width: 100%;
+  margin: 20px 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 13px;
+  text-align: left;
+}
+
+thead {
+  background: #f8fafc;
+}
+
+th,
+td {
+  padding: 11px 15px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+}
+
+th {
+  color: #334155;
+  font-weight: 650;
+}
+
+td {
+  color: #475569;
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody tr {
+  transition: background-color 120ms ease;
+}
+
+tbody tr:hover {
+  background: #f8fbff;
+}
+
+/* 9. Horizontal rules */
+hr {
+  height: 1px;
+  margin: 28px 0;
+  border: 0;
+  background: #e2e8f0;
+}
+
+/* 10. Images */
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 20px 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+/* 11. Task lists */
+input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  accent-color: #2563eb;
+  vertical-align: -2px;
+}
+
+li:has(> input[type="checkbox"]) {
+  list-style: none;
+  margin-left: -20px;
+}
+
+/* 12. Keyboard input */
+kbd {
+  padding: 2px 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #f8fafc;
+  color: #334155;
+  box-shadow: 0 1px 0 #cbd5e1;
+  font-family: "Cascadia Mono", "Consolas", monospace;
+  font-size: 0.85em;
+}
+
+/* 13. Definition lists */
+dl {
+  margin: 16px 0;
+}
+
+dt {
+  margin-top: 12px;
+  color: #0f172a;
+  font-weight: 650;
+}
+
+dd {
+  margin: 4px 0 0 20px;
+  color: #64748b;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#container {
+  width: 80%;
+  max-width: 1120px;
+}
+
+/* 14. Responsive adjustments */
+@media (max-width: 680px) {
+  h1 {
+    font-size: 26px;
+  }
+
+  h2 {
+    font-size: 21px;
+  }
+
+  pre {
+    padding: 14px;
+    font-size: 11.5px;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  th,
+  td {
+    padding: 9px 12px;
+  }
+}
+
+/* 15. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
