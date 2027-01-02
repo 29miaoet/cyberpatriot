@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
 info__show() {
-  local info_file="${HOME}/Desktop/info.txt"
-  mkdir -p "${HOME}/Desktop"
-  cat > "$info_file" <<'EOF'
+    local info_file="${HOME}/Desktop/info.txt"
+    mkdir -p "${HOME}/Desktop"
+    cat >"$info_file" <<'EOF'
 # Documentation
 
 Read the project README before making changes.
@@ -29,5 +29,5 @@ CyberPatriot image instructions and trusted allowlists before removal.
 Not covered: forensic questions, backdoors, reverse shells, malicious
 software analysis, hidden-file manipulation, and image-specific tasks.
 EOF
-  less "$info_file"
+    less "$info_file"
 }
